@@ -646,10 +646,10 @@ Install-Docker()
     if ($DockerPath -eq "default" -or $DockerDPath -eq "default") {
         Write-Output "Checking Docker versions"
         #Get the list of .zip packages available from docker.
-        $availableVersions = ((Invoke-WebRequest -Uri $DefaultDockerLocation -UseBasicParsing).Links | Where-Object {$_.href -like "docker*"}).href | Sort-Object -Descending
+        $availableFiles = ((Invoke-WebRequest -Uri $DefaultDockerLocation -UseBasicParsing).Links | Where-Object {$_.href -like "docker*"}).href
 
         #Parse the versions from the file names
-        $availableVersions = ($availableVersions | Select-String -Pattern "docker-(\d+\.\d+\.\d+).+"  -AllMatches | Select-Object -Expand Matches | %{ $_.Groups[1].Value })
+        $availableVersions = ($availableFiles | Select-String -Pattern "docker-(\d+\.\d+\.\d+).*\.zip$"  -AllMatches | Select-Object -Expand Matches | ForEach-Object { $_.Groups[1].Value } | Sort-Object { [version]$_ } -Descending)
         $version = $availableVersions[0]
 
         if($DockerVersion -ne "latest") {
